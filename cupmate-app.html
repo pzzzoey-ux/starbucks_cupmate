@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>台灣星巴克 App — CupMate 同大樓匿名湊杯</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入繁體中文無襯線字體 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sbx: {
+              green: '#00704A',
+              bright: '#008248',
+              forest: '#1E3932',
+              light: '#E6F2EC',
+              tint: '#F1F8F5',
+              bg: '#F7F7F7',
+              gold: '#CBA258',
+              goldDark: '#9A7432',
+              goldBg: '#F6F3EC',
+              border: '#E6E6E2'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: radial-gradient(circle at top left, #e6f2ec 0%, #f4f6f5 48%, #e8ecea 100%);
+    }
+
+    /* 隱藏滾動條但保留流暢滾動 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 電腦版擬真 iPhone 外框 (390x844) */
+    @media (min-width: 768px) {
+      .phone-frame {
+        width: 390px;
+        height: 844px;
+        border-radius: 48px;
+        box-shadow:
+          0 28px 65px -12px rgba(30, 57, 50, 0.28),
+          0 0 0 10px #1c1c1e,
+          0 0 0 12px #3a3a3c;
+        overflow: hidden;
+        position: relative;
+      }
+    }
+
+    /* 手機版全螢幕自適應 */
+    @media (max-width: 767px) {
+      body { background: #F7F7F7; }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* 彈窗與過場動畫 */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fade-scale {
+      animation: fadeScale 0.22s ease-out forwards;
+    }
+
+    @keyframes popCheck {
+      0% { transform: scale(0.5); opacity: 0; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-check {
+      animation: popCheck 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center md:py-5 md:px-4 text-sbx-forest select-none">
+
+  <!-- =========================================================
+       擬真 iPhone 手機外框 (390 x 844)
+       ========================================================= -->
+  <div class="phone-frame bg-sbx-bg flex flex-col relative">
+
+    <!-- 頂部 iOS 狀態列 -->
+    <div class="shrink-0 h-11 px-6 pt-2 flex items-center justify-between bg-white z-20 relative">
+      <span class="text-[14px] font-bold tracking-tight text-gray-900">11:30</span>
+      <div class="hidden md:block w-24 h-6 bg-[#111] rounded-full absolute left-1/2 -translate-x-1/2 top-2"></div>
+      <div class="flex items-center gap-1.5 text-gray-900">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="3" width="3" height="17" rx="1"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+        <div class="flex items-center gap-0.5">
+          <div class="w-6 h-3 border border-gray-900 rounded-[3px] p-[1.5px] flex items-center">
+            <div class="w-4/5 h-full bg-gray-900 rounded-[1px]"></div>
+          </div>
+          <div class="w-0.5 h-1.5 bg-gray-900 rounded-r-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         主畫面滾動區
+         ========================================================= -->
+    <div id="appViewport" class="flex-1 overflow-y-auto no-scrollbar bg-sbx-bg relative">
+
+      <!-- *******************************************************
+           畫面 1：首頁入口 (Home)
+           ******************************************************* -->
+      <section id="screen-home" class="hidden pb-24 bg-white min-h-full">
+        <!-- 頂部問候與門市定位 -->
+        <div class="px-5 pt-2.5 pb-3 flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[22px] font-bold text-sbx-forest tracking-tight">午安, Amy</h1>
+              <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+            </div>
+            <button onclick="showToast('已定位附近門市：西湖門市 (距離 120m)')" class="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sbx-bg border border-sbx-border text-[11px] font-medium text-gray-700 hover:border-sbx-green transition-colors">
+              <svg class="w-3.5 h-3.5 text-sbx-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              附近門市・西湖門市 (120m)
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1 text-gray-600">
+            <button onclick="showToast('收件匣：週一好友分享日 11:00–20:00 進行中')" class="relative p-1.5 hover:text-sbx-green">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span class="w-2 h-2 rounded-full bg-sbx-bright absolute top-1.5 right-1"></span>
+            </button>
+            <button onclick="showToast('帳號與通知設定')" class="p-1.5 hover:text-sbx-green">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 金星級會員卡片 -->
+        <div class="mx-4 p-4 rounded-2xl bg-sbx-goldBg border border-[#E7DEC9] relative overflow-hidden">
+          <svg class="w-28 h-28 text-sbx-gold/15 absolute -right-4 -top-4 pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+
+          <div class="flex items-start justify-between relative z-10">
+            <div>
+              <div class="text-[15px] font-bold text-sbx-goldDark flex items-center gap-1">
+                金星級會員
+                <svg class="w-4 h-4 text-sbx-gold" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+              </div>
+              <div class="flex items-end gap-5 mt-2">
+                <div>
+                  <div class="text-[10px] text-gray-500">本期獲星數</div>
+                  <div class="text-[28px] font-extrabold text-sbx-gold leading-none mt-0.5" id="homeStarsPeriod">167</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500">年度累積星數</div>
+                  <div class="text-[28px] font-extrabold text-sbx-gold leading-none mt-0.5" id="homeStarsYear">167</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <button onclick="showToast('您目前有 5 張可用星禮程回饋')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E7DEC9] text-[11px] font-bold text-sbx-forest shadow-2xs">
+                回饋
+                <span class="px-1.5 py-0.2 rounded-full bg-sbx-bright text-white text-[10px]">5</span>
+              </button>
+              <button onclick="showToast('金星級會員專屬權益：生日禮、免費客製化與雙倍贈星')" class="px-3 py-1 rounded-full border border-sbx-gold text-[11px] font-semibold text-sbx-goldDark bg-white/85 hover:bg-white transition-colors">
+                會員權益
+              </button>
+            </div>
+          </div>
+
+          <!-- 金色進度條 (20 / 30 / 35 / 60 / 120) -->
+          <div class="mt-4 relative z-10">
+            <div class="h-2 w-full bg-[#E5DEC9] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#9A7432] to-[#CBA258] rounded-full" style="width: 92%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-semibold text-sbx-goldDark mt-1.5 px-0.5">
+              <span>20</span>
+              <span>30</span>
+              <span>35</span>
+              <span>60</span>
+              <span class="font-bold">120 ★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 快捷功能 2 排 8 宮格白底圓角區 -->
+        <div class="mx-4 mt-4 p-3.5 rounded-2xl bg-white border border-sbx-border shadow-2xs">
+          <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
+            <!-- 1. 行動預點 -->
+            <button onclick="switchScreen('order')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-forest group-hover:border-sbx-green group-hover:bg-sbx-tint transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">行動預點</span>
+            </button>
+
+            <!-- 2. 星禮程 -->
+            <button onclick="showToast('星禮程：金星級會員 167 顆星')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-goldDark group-hover:border-sbx-gold transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">星禮程</span>
+            </button>
+
+            <!-- 3. 星禮程兌換 -->
+            <button onclick="showToast('星禮程兌換：可兌換免費飲品與精選商品')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-forest group-hover:border-sbx-green transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">星禮程兌換</span>
+            </button>
+
+            <!-- 4. 星夥伴湊杯 (NEW 綠底膠囊標籤，點擊直達畫面 3) -->
+            <button onclick="switchScreen('cupmate')" class="flex flex-col items-center gap-1.5 group relative">
+              <span class="absolute -top-1.5 right-0.5 px-1.5 py-0.5 rounded-full bg-sbx-bright text-white text-[9px] font-extrabold tracking-wider shadow-sm z-10">NEW</span>
+              <div class="w-11 h-11 rounded-2xl bg-sbx-light border-2 border-sbx-green flex items-center justify-center text-sbx-green shadow-xs group-hover:scale-105 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold text-sbx-green">星夥伴湊杯</span>
+            </button>
+
+            <!-- 5. 門市活動 -->
+            <button onclick="showToast('門市活動：週一好友分享日 11:00–20:00')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-forest group-hover:border-sbx-green transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">門市活動</span>
+            </button>
+
+            <!-- 6. 線上門市 -->
+            <button onclick="showToast('線上門市：季節限定商品與咖啡豆')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-forest group-hover:border-sbx-green transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">線上門市</span>
+            </button>
+
+            <!-- 7. 線上儲值 -->
+            <button onclick="showToast('線上儲值：目前餘額 $' + userBalance.toLocaleString())" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-forest group-hover:border-sbx-green transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">線上儲值</span>
+            </button>
+
+            <!-- 8. 隨行卡轉移 -->
+            <button onclick="showToast('隨行卡轉移：管理您的電子隨行卡餘額')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-11 h-11 rounded-2xl bg-sbx-bg border border-sbx-border flex items-center justify-center text-sbx-forest group-hover:border-sbx-green transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-gray-700">隨行卡轉移</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 最新資訊精選卡片 -->
+        <div class="px-4 mt-5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-[15px] font-bold text-sbx-forest">最新資訊</h2>
+            <span class="text-[11px] text-sbx-green font-semibold">了解更多</span>
+          </div>
+
+          <div onclick="switchScreen('cupmate')" class="cursor-pointer rounded-2xl bg-gradient-to-br from-sbx-forest via-[#164b3a] to-sbx-bright p-4 text-white shadow-md relative overflow-hidden group">
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+            <div class="flex items-center gap-1.5 mb-2">
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">週一好友分享日 11:00–20:00</span>
+              <span class="px-2 py-0.5 rounded-full bg-sbx-gold text-sbx-forest text-[10px] font-extrabold">全新開放</span>
+            </div>
+            <h3 class="text-[16px] font-bold leading-snug">一個人也能喝買一送一！<br>開啟 CupMate 匿名湊杯</h3>
+            <p class="text-[11.5px] text-white/85 mt-1.5 leading-relaxed">
+              LBS 300m 同大樓即時配對，各付半價、各自領取獨立取餐碼，免加好友零尷尬。
+            </p>
+            <div class="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-sbx-green text-[12px] font-bold group-hover:bg-sbx-light transition-colors">
+              立即前往湊杯牆
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右下角懸浮綠色膠囊按鈕 -->
+        <button onclick="showToast('隨行卡支付條碼｜目前餘額 $' + userBalance.toLocaleString())" class="fixed md:absolute bottom-[74px] right-4 z-20 px-4 py-2.5 rounded-full bg-sbx-bright hover:bg-sbx-green text-white shadow-lg shadow-sbx-green/30 flex items-center gap-2 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+          <span class="text-[12px] font-bold">支付 / 餘額 $<span class="balance-display">1,826</span></span>
+        </button>
+      </section>
+
+      <!-- *******************************************************
+           畫面 2：行動預點入口 (Mobile Order)
+           ******************************************************* -->
+      <section id="screen-order" class="hidden px-5 pt-4 pb-24 bg-white min-h-full">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-[11.5px] font-semibold text-sbx-green bg-sbx-tint px-2.5 py-1 rounded-full border border-sbx-green/15">西湖門市・距離 120m</span>
+          <button onclick="switchScreen('home')" class="p-1 text-gray-400 hover:text-gray-700" title="關閉">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <h1 class="text-[22px] font-extrabold text-sbx-forest tracking-tight">歡迎使用行動預點</h1>
+        <p class="text-[13px] text-gray-600 mt-2 leading-relaxed">
+          行動預點，星星多一點！買一送一日全新開放「CupMate 匿名湊杯」，單人也能享同品項買一送一並累星。
+        </p>
+
+        <!-- 外帶自取 / 內用點餐 雙卡 -->
+        <div class="grid grid-cols-2 gap-3 mt-6">
+          <button onclick="showToast('已選擇「外帶自取」：提前點餐免排隊')" class="p-4 rounded-2xl bg-sbx-bg border border-sbx-border hover:border-sbx-green text-center flex flex-col items-center gap-2.5 transition-all">
+            <div class="w-12 h-12 rounded-full bg-white border border-sbx-border flex items-center justify-center text-sbx-green shadow-2xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            </div>
+            <div>
+              <div class="text-[15px] font-bold text-sbx-forest">外帶自取</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">提前點餐免排隊</div>
+            </div>
+          </button>
+
+          <button onclick="showToast('已選擇「內用點餐」：先找座位再點餐')" class="p-4 rounded-2xl bg-sbx-bg border border-sbx-border hover:border-sbx-green text-center flex flex-col items-center gap-2.5 transition-all">
+            <div class="w-12 h-12 rounded-full bg-white border border-sbx-border flex items-center justify-center text-sbx-green shadow-2xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
+            </div>
+            <div>
+              <div class="text-[15px] font-bold text-sbx-forest">內用點餐</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">先找座位再點餐</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- CupMate 匿名湊杯（星巴克綠邊框高亮＋買一送一專屬標籤） -->
+        <div onclick="switchScreen('cupmate')" class="mt-4 p-4 rounded-2xl bg-sbx-tint border-2 border-sbx-green cursor-pointer shadow-sm hover:shadow-md transition-all group">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-sbx-bright text-white text-[10px] font-bold tracking-wide">
+              買一送一專屬
+            </span>
+            <span class="text-sbx-green font-bold text-xs flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+              進入湊杯牆
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-sbx-green text-white flex items-center justify-center shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-[16px] font-extrabold text-sbx-forest">CupMate 匿名湊杯</h2>
+              <p class="text-[12px] text-gray-600 mt-1 leading-snug">
+                LBS 300m 內配對同棟大樓／校園，各自預付半價、獨立取餐碼、全程零接觸。
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-sbx-green/20 flex items-center justify-between text-[11px]">
+            <span class="flex items-center gap-1.5 font-semibold text-sbx-green">
+              <span class="w-2 h-2 rounded-full bg-sbx-bright pulse-dot"></span>
+              內科陽光大樓目前有 <span id="orderLiveCount">5</span> 杯等待湊杯
+            </span>
+            <span class="text-gray-500">完整累積星禮程</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- *******************************************************
+           畫面 3（預設）：CupMate 同大樓匿名湊杯牆（純淨單一功能）
+           ******************************************************* -->
+      <section id="screen-cupmate" class="hidden pb-28 bg-sbx-bg min-h-full">
+        <!-- 頂部導覽列 -->
+        <div class="sticky top-0 z-20 bg-white border-b border-sbx-border px-4 py-3 flex items-center justify-between">
+          <button onclick="switchScreen('order')" class="p-1.5 -ml-1.5 rounded-full hover:bg-sbx-bg text-sbx-forest transition-colors" title="返回">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 class="text-[15.5px] font-extrabold text-sbx-forest tracking-tight">CupMate 匿名湊杯</h1>
+          <button onclick="openRulesModal()" class="w-7 h-7 rounded-full border border-sbx-border text-gray-600 hover:border-sbx-green hover:text-sbx-green flex items-center justify-center text-[13px] font-bold transition-colors" title="規則說明">
+            ?
+          </button>
+        </div>
+
+        <!-- LBS 地理圍欄定位列與門市 POS 狀態 -->
+        <div class="px-4 pt-3 pb-2.5 bg-white border-b border-sbx-border">
+          <div class="flex items-center gap-2 bg-sbx-bg border border-sbx-border rounded-xl px-3 py-2">
+            <svg class="w-4 h-4 text-sbx-green shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <select id="locationSelect" onchange="changeLocation(this.value)" class="w-full bg-transparent text-[12.5px] font-bold text-sbx-forest focus:outline-none cursor-pointer">
+              <option value="neihu">內科陽光大樓（300m 內・西湖門市）</option>
+              <option value="nccu">政大商學院（300m 內・政大門市）</option>
+              <option value="taipei101">台北 101 辦公大樓（300m 內・101 B1 門市）</option>
+            </select>
+          </div>
+
+          <!-- 細緻狀態條：好友分享日 + 門市 POS 狀態 -->
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+            <span class="font-semibold text-sbx-green flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              好友分享日 11:00–20:00 進行中・LBS 即時配對
+            </span>
+          </div>
+          <div id="posStatusBadge" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sbx-tint border border-sbx-green/20 text-[11px] font-semibold text-sbx-forest">
+            <span id="posStatusDot" class="w-2 h-2 rounded-full bg-sbx-bright pulse-dot"></span>
+            <span id="posStatusText">門市出杯順暢（約 6 分鐘）</span>
+          </div>
+        </div>
+
+        <!-- 熱門飲品快速篩選膠囊（橫向捲動） -->
+        <div class="px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar bg-sbx-bg">
+          <button onclick="setFilter('all')" id="filter-all" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-sbx-forest text-white transition-all">全部</button>
+          <button onclick="setFilter('iced_latte')" id="filter-iced_latte" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold bg-white text-gray-600 border border-sbx-border hover:border-sbx-green transition-all">冰那堤</button>
+          <button onclick="setFilter('iced_americano')" id="filter-iced_americano" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold bg-white text-gray-600 border border-sbx-border hover:border-sbx-green transition-all">冰美式</button>
+          <button onclick="setFilter('hot_latte')" id="filter-hot_latte" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold bg-white text-gray-600 border border-sbx-border hover:border-sbx-green transition-all">熱那堤</button>
+          <button onclick="setFilter('caramel')" id="filter-caramel" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold bg-white text-gray-600 border border-sbx-border hover:border-sbx-green transition-all">焦糖瑪奇朵</button>
+          <button onclick="setFilter('matcha')" id="filter-matcha" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold bg-white text-gray-600 border border-sbx-border hover:border-sbx-green transition-all">抹茶那堤</button>
+        </div>
+
+        <!-- 即時湊杯卡片列表 -->
+        <div id="cupListContainer" class="px-4 space-y-3">
+          <!-- Cards rendered dynamically by JS -->
+        </div>
+
+        <!-- 底部固定懸浮主按鈕：＋ 發起我的匿名湊杯 -->
+        <div class="fixed md:absolute bottom-[74px] left-1/2 -translate-x-1/2 z-20 w-[calc(100%-32px)] max-w-[358px]">
+          <button onclick="openCreateModal()" class="w-full py-3.5 rounded-full bg-sbx-forest hover:bg-sbx-green text-white text-[13.5px] font-bold shadow-lg shadow-sbx-forest/25 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            發起我的匿名湊杯
+          </button>
+        </div>
+      </section>
+
+      <!-- *******************************************************
+           畫面 4：獨立取餐碼（成團完成頁）
+           ******************************************************* -->
+      <section id="screen-ticket" class="hidden px-4 pt-4 pb-24 bg-sbx-bg min-h-full">
+        <!-- 頂部成功動態圖示 -->
+        <div class="text-center py-2">
+          <div id="ticketCheckIcon" class="w-12 h-12 mx-auto rounded-full bg-sbx-bright text-white flex items-center justify-center shadow-md shadow-sbx-green/30 animate-pop-check">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h1 class="text-[18px] font-extrabold text-sbx-forest mt-2.5">配對成功！已送單至門市製作</h1>
+          <p class="text-[11.5px] text-gray-500 mt-0.5">雙方已完成預扣款，請依專屬取餐碼至行動預點區自取</p>
+        </div>
+
+        <!-- 核心「個人獨立取餐碼卡片」 -->
+        <div class="mt-3 rounded-3xl bg-white border-2 border-sbx-green shadow-sm overflow-hidden">
+          <div class="bg-sbx-tint px-4 py-2 text-center border-b border-sbx-green/15">
+            <span class="text-[11.5px] font-bold text-sbx-green">專屬個人取餐碼・免與夥伴照面</span>
+          </div>
+
+          <div class="p-5 text-center">
+            <div id="ticketCode" class="text-[46px] font-black text-sbx-forest tracking-wider leading-none">C-082</div>
+
+            <!-- 純淨幾何感 SVG QR Code -->
+            <div class="mt-3.5 inline-flex flex-col items-center p-3 rounded-2xl bg-white border border-sbx-border">
+              <svg class="w-28 h-28 text-sbx-forest" viewBox="0 0 100 100" fill="currentColor">
+                <rect x="6" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="14" y="14" width="10" height="10" rx="1"/>
+                <rect x="68" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="76" y="14" width="10" height="10" rx="1"/>
+                <rect x="6" y="68" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="14" y="76" width="10" height="10" rx="1"/>
+                <rect x="42" y="8" width="6" height="6"/><rect x="52" y="8" width="6" height="6"/>
+                <rect x="42" y="18" width="16" height="6"/><rect x="46" y="28" width="8" height="8"/>
+                <rect x="8" y="42" width="10" height="6"/><rect x="24" y="42" width="12" height="6"/>
+                <rect x="42" y="42" width="16" height="16" rx="2" fill="#00704A"/>
+                <rect x="64" y="42" width="8" height="12"/><rect x="78" y="42" width="14" height="6"/>
+                <rect x="8" y="54" width="16" height="6"/><rect x="30" y="54" width="6" height="6"/>
+                <rect x="64" y="60" width="12" height="6"/><rect x="82" y="54" width="10" height="12"/>
+                <rect x="42" y="66" width="10" height="10"/><rect x="58" y="72" width="12" height="8"/>
+                <rect x="76" y="72" width="16" height="8"/><rect x="42" y="84" width="18" height="8"/>
+                <rect x="68" y="86" width="10" height="6"/><rect x="84" y="84" width="8" height="8"/>
+              </svg>
+              <span class="text-[10px] text-gray-400 tracking-widest mt-1.5 font-mono">SBX-CUPMATE-C082</span>
+            </div>
+
+            <!-- 3 階段進度條 -->
+            <div class="mt-5 pt-4 border-t border-gray-100">
+              <div class="flex items-center justify-between relative">
+                <div class="absolute left-6 right-6 top-2.5 h-0.5 bg-gray-200 z-0"></div>
+                <div class="absolute left-6 w-1/2 top-2.5 h-0.5 bg-sbx-bright z-0"></div>
+
+                <div class="relative z-10 flex flex-col items-center w-1/3">
+                  <div class="w-5 h-5 rounded-full bg-sbx-bright text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+                  <span class="text-[10px] font-bold text-sbx-forest mt-1.5">雙方已預付鎖單</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center w-1/3">
+                  <div class="w-5 h-5 rounded-full bg-sbx-bright text-white flex items-center justify-center ring-4 ring-sbx-light">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                  </div>
+                  <span id="ticketEstTime" class="text-[10px] font-bold text-sbx-green mt-1.5">門市製作中(約6分)</span>
+                </div>
+                <div class="relative z-10 flex flex-col items-center w-1/3">
+                  <div class="w-5 h-5 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-[10px] font-bold">3</div>
+                  <span class="text-[10px] font-medium text-gray-400 mt-1.5">取餐區自取</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 訂單與省錢明細卡 -->
+        <div class="mt-3 p-4 rounded-2xl bg-white border border-sbx-border space-y-2.5 text-[12px]">
+          <div class="flex justify-between items-center">
+            <span class="text-gray-500">配對飲品</span>
+            <span id="ticketDrink" class="font-bold text-sbx-forest">大杯 冰那堤（正常冰／原味）</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-500">取餐門市</span>
+            <span id="ticketStore" class="font-bold text-sbx-forest">西湖門市</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <span class="text-gray-500">隨行卡實付半價</span>
+            <div class="flex items-center gap-2">
+              <span id="ticketSaved" class="px-2 py-0.5 rounded-full bg-sbx-light text-sbx-green text-[10.5px] font-bold">現省 $67</span>
+              <span id="ticketPrice" class="text-[16px] font-extrabold text-sbx-green">$68</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-sbx-goldBg border border-sbx-gold/30">
+            <span class="text-[11px] font-bold text-sbx-goldDark flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-sbx-gold" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+              已累積星禮程星星
+            </span>
+            <span class="text-[11px] font-bold text-sbx-goldDark">本次獲得 +2 顆星</span>
+          </div>
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <button onclick="switchScreen('cupmate')" class="py-3 rounded-full bg-white border border-sbx-green text-sbx-green text-[13px] font-bold hover:bg-sbx-tint transition-colors">
+            返回湊杯牆
+          </button>
+          <button onclick="switchScreen('home')" class="py-3 rounded-full bg-sbx-forest text-white text-[13px] font-bold hover:bg-sbx-green transition-colors">
+            回到首頁
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =========================================================
+         底部台灣星巴克官方 5 格導覽列
+         ========================================================= -->
+    <nav class="shrink-0 h-[64px] bg-white border-t border-sbx-border px-2 pb-1 flex items-center justify-around z-20">
+      <button onclick="switchScreen('home')" id="bnav-home" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-gray-400 hover:text-sbx-green transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold">首頁</span>
+      </button>
+
+      <button onclick="showToast('星禮程：金星級會員 167 顆星，可使用 5 張回饋')" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-gray-400 hover:text-sbx-green transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+        <span class="text-[10px] font-semibold">星禮程</span>
+      </button>
+
+      <button onclick="showToast('隨行卡餘額：$' + userBalance.toLocaleString())" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-gray-400 hover:text-sbx-green transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <span class="text-[10px] font-semibold">隨行卡</span>
+      </button>
+
+      <button onclick="switchScreen('order')" id="bnav-order" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-sbx-green transition-colors relative">
+        <span class="w-1.5 h-1.5 rounded-full bg-sbx-bright absolute top-1 right-3.5"></span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-bold">行動預點</span>
+      </button>
+
+      <button onclick="showToast('咖啡故事：探索季節限定咖啡豆與門市特調')" class="flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-gray-400 hover:text-sbx-green transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[10px] font-semibold">咖啡故事</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         彈窗 1：「一鍵湊杯」預付防放鳥確認 Bottom Sheet
+         ========================================================= -->
+    <div id="confirmModal" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex items-end">
+      <div class="w-full bg-white rounded-t-3xl p-5 animate-slide-up shadow-2xl">
+        <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-3.5"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[16px] font-extrabold text-sbx-forest">確認匿名湊杯與預付</h3>
+          <button onclick="closeConfirmModal()" class="p-1 text-gray-400 hover:text-gray-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- 訂單資訊 -->
+        <div class="p-3.5 rounded-2xl bg-sbx-bg border border-sbx-border space-y-2 text-[12px]">
+          <div class="flex justify-between">
+            <span class="text-gray-500">配對品項</span>
+            <span id="modalDrinkTitle" class="font-bold text-sbx-forest">大杯 冰那堤</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">規格</span>
+            <span id="modalDrinkSpec" class="font-medium text-gray-700">大杯・冰・正常冰／原味</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">取餐門市</span>
+            <span id="modalStore" class="font-medium text-gray-700">西湖門市</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-sbx-border items-center">
+            <span class="font-bold text-sbx-forest">隨行卡預扣半價</span>
+            <div class="flex items-center gap-2">
+              <span id="modalSavedTag" class="px-2 py-0.5 rounded-full bg-sbx-light text-sbx-green text-[10.5px] font-bold">現省 $67</span>
+              <span id="modalHalfPrice" class="text-[18px] font-extrabold text-sbx-green">$68</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 兩項安心承諾 -->
+        <div class="mt-3 space-y-2">
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-sbx-tint border border-sbx-green/20 text-[11.5px] font-semibold text-sbx-forest">
+            <svg class="w-4 h-4 text-sbx-green shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+            雙方完成預扣款才派單，100% 防放鳥
+          </div>
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-sbx-tint border border-sbx-green/20 text-[11.5px] font-semibold text-sbx-forest">
+            <svg class="w-4 h-4 text-sbx-green shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            各自領取獨立取餐碼，免加好友免照面
+          </div>
+        </div>
+
+        <button id="confirmPayBtn" onclick="confirmMatchAndPay()" class="mt-4 w-full py-3.5 rounded-full bg-sbx-bright hover:bg-sbx-green text-white text-[14px] font-bold shadow-md transition-all active:scale-[0.98]">
+          確認預付 $68 並成團
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         彈窗 2：配對成功過場動畫 Overlay
+         ========================================================= -->
+    <div id="matchingOverlay" class="hidden absolute inset-0 z-50 bg-sbx-forest/92 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center">
+      <div class="w-16 h-16 rounded-full bg-sbx-bright flex items-center justify-center shadow-xl animate-pop-check">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 class="text-[19px] font-extrabold mt-4">匿名湊杯成團！</h3>
+      <p class="text-[12.5px] text-white/80 mt-1.5">雙方隨行卡預扣完成，正在產生您的專屬獨立取餐碼...</p>
+    </div>
+
+    <!-- =========================================================
+         彈窗 3：發起我的匿名湊杯 Bottom Sheet
+         ========================================================= -->
+    <div id="createModal" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex items-end">
+      <div class="w-full bg-white rounded-t-3xl p-5 animate-slide-up shadow-2xl">
+        <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[16px] font-extrabold text-sbx-forest">發起我的匿名湊杯</h3>
+          <button onclick="closeCreateModal()" class="p-1 text-gray-400 hover:text-gray-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-[12px]">
+          <div>
+            <label class="block font-bold text-sbx-forest mb-1">選擇飲品</label>
+            <select id="createDrink" onchange="updateCreatePrice()" class="w-full p-2.5 rounded-xl bg-sbx-bg border border-sbx-border font-semibold text-sbx-forest focus:outline-none focus:border-sbx-green">
+              <option value="latte">那堤</option>
+              <option value="americano">美式咖啡</option>
+              <option value="caramel">焦糖瑪奇朵</option>
+              <option value="matcha">醇濃抹茶那堤</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-sbx-forest mb-1">容量</label>
+              <select id="createSize" onchange="updateCreatePrice()" class="w-full p-2.5 rounded-xl bg-sbx-bg border border-sbx-border font-semibold text-sbx-forest focus:outline-none focus:border-sbx-green">
+                <option value="grande">大杯 (Grande)</option>
+                <option value="venti">特大杯 (Venti)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-sbx-forest mb-1">冰熱</label>
+              <select id="createTemp" class="w-full p-2.5 rounded-xl bg-sbx-bg border border-sbx-border font-semibold text-sbx-forest focus:outline-none focus:border-sbx-green">
+                <option value="冰">冰（正常冰）</option>
+                <option value="熱">熱</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-sbx-forest mb-1">預計取餐時段</label>
+            <select id="createTime" class="w-full p-2.5 rounded-xl bg-sbx-bg border border-sbx-border font-semibold text-sbx-forest focus:outline-none focus:border-sbx-green">
+              <option value="立即 15 分鐘內">立即 15 分鐘內</option>
+              <option value="30 分鐘後">30 分鐘後</option>
+            </select>
+          </div>
+
+          <!-- 即時計算半價金額 -->
+          <div class="p-3 rounded-xl bg-sbx-tint border border-sbx-green/25 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-sbx-forest">隨行卡半價預扣金額</div>
+              <div id="createOrigPrice" class="text-[10.5px] text-gray-500">原價 $135・現省 $67</div>
+            </div>
+            <div id="createHalfPrice" class="text-[20px] font-extrabold text-sbx-green">$68</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-sbx-goldBg border border-sbx-gold/30 text-[11px] text-sbx-goldDark leading-snug">
+            <strong>5 分鐘保底券承諾：</strong>倒數結束若未配對成功，自動取消預扣並贈送「當日單杯 75 折保底券」。
+          </div>
+        </div>
+
+        <button onclick="submitNewCup()" class="mt-4 w-full py-3.5 rounded-full bg-sbx-bright hover:bg-sbx-green text-white text-[13.5px] font-bold shadow-md transition-all">
+          發布至同大樓湊杯牆（啟動 05:00 倒數）
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         彈窗 4：規則說明 Modal (3 步驟防放鳥與 5 分鐘保底券)
+         ========================================================= -->
+    <div id="rulesModal" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex items-center justify-center p-5">
+      <div class="w-full bg-white rounded-3xl p-5 animate-fade-scale shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[16px] font-extrabold text-sbx-forest">CupMate 匿名湊杯規則</h3>
+          <button onclick="closeRulesModal()" class="p-1 text-gray-400 hover:text-gray-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="space-y-3 text-[12px] text-gray-600 leading-relaxed">
+          <div class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sbx-light text-sbx-green font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+            <span><strong class="text-sbx-forest">雙方預扣鎖單，100% 防放鳥：</strong>雙方皆完成星禮程隨行卡半價預扣後，系統才送單至門市製作。</span>
+          </div>
+          <div class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sbx-light text-sbx-green font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+            <span><strong class="text-sbx-forest">獨立取餐碼，零社交壓力：</strong>成團後各自獲得專屬取餐碼，免加好友、免聊天、免現場碰面。</span>
+          </div>
+          <div class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-sbx-light text-sbx-green font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+            <span><strong class="text-sbx-forest">5 分鐘未成團保底券：</strong>發起湊杯若 5 分鐘倒數結束無人配對，自動解除預扣並贈送「當日單杯 75 折保底券」。</span>
+          </div>
+        </div>
+        <button onclick="closeRulesModal()" class="mt-5 w-full py-2.5 rounded-full bg-sbx-forest text-white text-[13px] font-bold">
+          我知道了
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         彈窗 5：精美星巴克風格「求湊杯分享卡」預覽 Modal
+         ========================================================= -->
+    <div id="shareModal" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-5">
+      <div class="w-full bg-white rounded-3xl overflow-hidden animate-fade-scale shadow-2xl">
+        <!-- 星巴克綠主題卡片視覺 -->
+        <div class="bg-gradient-to-br from-sbx-forest via-sbx-green to-sbx-bright p-5 text-white relative">
+          <button onclick="closeShareModal()" class="absolute top-3.5 right-3.5 p-1 text-white/75 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold tracking-wide">STARBUCKS CupMate 求湊杯卡</span>
+          <h3 class="text-[18px] font-extrabold mt-2.5 leading-snug">有人要一起喝買一送一嗎？<br>只差 1 杯立即成團！</h3>
+          <div class="mt-3 p-3 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 text-[12px] space-y-1">
+            <div id="shareCardDrink" class="font-bold text-[14px]">大杯 冰那堤（半價 $68）</div>
+            <div id="shareCardLoc" class="text-white/85 text-[11px]">內科陽光大樓・西湖門市自取</div>
+            <div class="text-sbx-gold font-bold text-[11px]">各付半價・獨立取餐碼・免加好友</div>
+          </div>
+        </div>
+        <div class="p-4 space-y-2.5">
+          <button onclick="copyShareLink()" class="w-full py-3 rounded-full bg-sbx-bright hover:bg-sbx-green text-white text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            一鍵複製求湊杯連結
+          </button>
+          <button onclick="closeShareModal()" class="w-full py-2 text-[12px] font-semibold text-gray-500 hover:text-sbx-forest">
+            關閉預覽
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 輕量 Toast 提示 -->
+    <div id="toastBox" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-[340px] px-4 py-2.5 rounded-2xl bg-sbx-forest/95 text-white text-[12px] font-medium shadow-xl text-center backdrop-blur-sm">
+      提示訊息
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       JavaScript 核心互動邏輯
+       ========================================================= -->
+  <script>
+    // 全域狀態
+    let currentScreen = 'home';
+    let currentLocation = 'neihu';
+    let currentFilter = 'all';
+    let userBalance = 1826;
+    let selectedCup = null;
+    let toastTimer = null;
+    let activeShareText = '';
+
+    // 飲品定價表（用於發起湊杯即時計算）
+    const drinkPricing = {
+      latte:     { name: '那堤', grande: 135, venti: 150 },
+      americano: { name: '美式咖啡', grande: 115, venti: 125 },
+      caramel:   { name: '焦糖瑪奇朵', grande: 155, venti: 170 },
+      matcha:    { name: '醇濃抹茶那堤', grande: 155, venti: 170 }
+    };
+
+    // 三大台灣真實感 LBS 場景與 5 筆湊杯資料
+    const locationData = {
+      neihu: {
+        building: '內科陽光大樓',
+        store: '西湖門市',
+        posStatus: '門市出杯順暢（約 6 分鐘）',
+        posBusy: false,
+        estTime: '門市製作中(約6分)',
+        cups: [
+          {
+            id: 'c1',
+            drink: '大杯 冰那堤',
+            spec: '大杯・冰・正常冰／原味',
+            partner: '匿名星夥伴 #A042・同棟大樓 約 80m',
+            pickupTime: '11:45 取餐',
+            store: '西湖門市',
+            seconds: 258, // 04:18
+            origPrice: 135,
+            halfPrice: 68,
+            filter: 'iced_latte',
+            svgType: 'iced_latte',
+            isMine: false
+          },
+          {
+            id: 'c2',
+            drink: '特大杯 冰美式咖啡',
+            spec: '特大杯・冰・少冰／無糖',
+            partner: '匿名星夥伴 #B119・同棟大樓 約 45m',
+            pickupTime: '11:45 取餐',
+            store: '西湖門市',
+            seconds: 214, // 03:34
+            origPrice: 125,
+            halfPrice: 63,
+            filter: 'iced_americano',
+            svgType: 'iced_americano',
+            isMine: false
+          },
+          {
+            id: 'c3',
+            drink: '大杯 熱那堤',
+            spec: '大杯・熱・原味',
+            partner: '匿名星夥伴 #C308・瑞光商辦 約 150m',
+            pickupTime: '11:50 取餐',
+            store: '西湖門市',
+            seconds: 282, // 04:42
+            origPrice: 135,
+            halfPrice: 68,
+            filter: 'hot_latte',
+            svgType: 'hot_latte',
+            isMine: false
+          },
+          {
+            id: 'c4',
+            drink: '大杯 冰焦糖瑪奇朵',
+            spec: '大杯・冰・少冰／正常甜',
+            partner: '匿名星夥伴 #D775・同棟大樓 約 110m',
+            pickupTime: '12:00 取餐',
+            store: '西湖門市',
+            seconds: 139, // 02:19
+            origPrice: 155,
+            halfPrice: 78,
+            filter: 'caramel',
+            svgType: 'caramel',
+            isMine: false
+          },
+          {
+            id: 'c5',
+            drink: '大杯 冰醇濃抹茶那堤',
+            spec: '大杯・冰・少冰／無糖',
+            partner: '匿名星夥伴 #E504・陽光街口 約 190m',
+            pickupTime: '11:55 取餐',
+            store: '西湖門市',
+            seconds: 245, // 04:05
+            origPrice: 155,
+            halfPrice: 78,
+            filter: 'matcha',
+            svgType: 'matcha',
+            isMine: false
+          }
+        ]
+      },
+      nccu: {
+        building: '政大商學院',
+        store: '政大門市',
+        posStatus: '門市出杯順暢（約 5 分鐘）',
+        posBusy: false,
+        estTime: '門市製作中(約5分)',
+        cups: [
+          {
+            id: 'n1',
+            drink: '大杯 冰那堤',
+            spec: '大杯・冰・少冰／原味',
+            partner: '匿名星夥伴 #N204・商學院館 約 60m',
+            pickupTime: '11:45 取餐',
+            store: '政大門市',
+            seconds: 267,
+            origPrice: 135,
+            halfPrice: 68,
+            filter: 'iced_latte',
+            svgType: 'iced_latte',
+            isMine: false
+          },
+          {
+            id: 'n2',
+            drink: '特大杯 冰美式咖啡',
+            spec: '特大杯・冰・正常冰／無糖',
+            partner: '匿名星夥伴 #N512・達賢圖書館 約 140m',
+            pickupTime: '11:50 取餐',
+            store: '政大門市',
+            seconds: 188,
+            origPrice: 125,
+            halfPrice: 63,
+            filter: 'iced_americano',
+            svgType: 'iced_americano',
+            isMine: false
+          },
+          {
+            id: 'n3',
+            drink: '大杯 冰醇濃抹茶那堤',
+            spec: '大杯・冰・少冰／半糖',
+            partner: '匿名星夥伴 #N881・綜合院館 約 120m',
+            pickupTime: '12:00 取餐',
+            store: '政大門市',
+            seconds: 230,
+            origPrice: 155,
+            halfPrice: 78,
+            filter: 'matcha',
+            svgType: 'matcha',
+            isMine: false
+          }
+        ]
+      },
+      taipei101: {
+        building: '台北 101 辦公大樓',
+        store: '101 B1 門市',
+        posStatus: '熱門尖峰・已開啟鄰近分流',
+        posBusy: true,
+        estTime: '鄰近分流製作中(約8分)',
+        cups: [
+          {
+            id: 't1',
+            drink: '大杯 冰那堤',
+            spec: '大杯・冰・正常冰／原味',
+            partner: '匿名星夥伴 #T091・101 辦公棟 約 50m',
+            pickupTime: '11:50 取餐',
+            store: '101 B1 門市',
+            seconds: 271,
+            origPrice: 135,
+            halfPrice: 68,
+            filter: 'iced_latte',
+            svgType: 'iced_latte',
+            isMine: false
+          },
+          {
+            id: 't2',
+            drink: '特大杯 冰美式咖啡',
+            spec: '特大杯・冰・少冰／無糖',
+            partner: '匿名星夥伴 #T344・101 辦公棟 約 70m',
+            pickupTime: '11:50 取餐',
+            store: '101 B1 門市',
+            seconds: 195,
+            origPrice: 125,
+            halfPrice: 63,
+            filter: 'iced_americano',
+            svgType: 'iced_americano',
+            isMine: false
+          },
+          {
+            id: 't3',
+            drink: '大杯 熱那堤',
+            spec: '大杯・熱・原味',
+            partner: '匿名星夥伴 #T610・南山廣場 約 180m',
+            pickupTime: '12:00 取餐',
+            store: '微風南山門市(分流)',
+            seconds: 249,
+            origPrice: 135,
+            halfPrice: 68,
+            filter: 'hot_latte',
+            svgType: 'hot_latte',
+            isMine: false
+          }
+        ]
+      }
+    };
+
+    // 精緻 Inline SVG 咖啡杯圖示（區分冰那堤／冰美式／熱飲／焦糖／抹茶）
+    function getDrinkSvg(type) {
+      if (type === 'hot_latte') {
+        return `
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="14" fill="#F6F3EC"/>
+            <path d="M16 14h16l-1.8 22a2 2 0 01-2 1.8h-8.4a2 2 0 01-2-1.8L16 14z" fill="#FFFFFF" stroke="#1E3932" stroke-width="1.6"/>
+            <path d="M14.5 14h19a1.5 1.5 0 00-1.5-2.5H16a1.5 1.5 0 00-1.5 2.5z" fill="#1E3932"/>
+            <path d="M16.7 21h14.6l-.8 9H17.5l-.8-9z" fill="#D5C3A5"/>
+            <circle cx="24" cy="25.5" r="3.2" fill="#00704A"/>
+            <path d="M21 8.5c0-1.2 1-1.8 1-2.8M26 8.5c0-1.2 1-1.8 1-2.8" stroke="#CBA258" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (type === 'iced_americano') {
+        return `
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="14" fill="#F3EFEA"/>
+            <path d="M24 7v7" stroke="#00704A" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16 14h16l-1.8 22a2 2 0 01-2 1.8h-8.4a2 2 0 01-2-1.8L16 14z" fill="#4A2C1D" stroke="#1E3932" stroke-width="1.5"/>
+            <rect x="19" y="17" width="4" height="4" rx="1" fill="#8C5B3E" opacity="0.8"/>
+            <rect x="25" y="19" width="4" height="4" rx="1" fill="#8C5B3E" opacity="0.7"/>
+            <circle cx="24" cy="27" r="3.2" fill="#00704A" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>`;
+      }
+      if (type === 'matcha') {
+        return `
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="14" fill="#EBF5EE"/>
+            <path d="M24 7v7" stroke="#00704A" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16 14h16l-1.8 22a2 2 0 01-2 1.8h-8.4a2 2 0 01-2-1.8L16 14z" fill="#F9F7F1" stroke="#1E3932" stroke-width="1.5"/>
+            <path d="M16.4 16h15.2l-1 11H17.4l-1-11z" fill="#5A9A5E"/>
+            <circle cx="24" cy="27" r="3.2" fill="#00704A" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>`;
+      }
+      if (type === 'caramel') {
+        return `
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="14" fill="#FBF4E9"/>
+            <path d="M24 7v7" stroke="#00704A" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16 14h16l-1.8 22a2 2 0 01-2 1.8h-8.4a2 2 0 01-2-1.8L16 14z" fill="#F8F3E8" stroke="#1E3932" stroke-width="1.5"/>
+            <path d="M16.5 16h15l-.6 7H17.1l-.6-7z" fill="#B57B43"/>
+            <path d="M18 16.5c2 2 4 0 6 2s4 0 6-2" stroke="#D98A2B" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="24" cy="27" r="3.2" fill="#00704A" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>`;
+      }
+      // 預設：iced_latte
+      return `
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="14" fill="#F5F2EB"/>
+          <path d="M24 7v7" stroke="#00704A" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M16 14h16l-1.8 22a2 2 0 01-2 1.8h-8.4a2 2 0 01-2-1.8L16 14z" fill="#F6EFE2" stroke="#1E3932" stroke-width="1.5"/>
+          <path d="M16.5 16h15l-.7 8.5H17.2l-.7-8.5z" fill="#9E6B43"/>
+          <circle cx="24" cy="27" r="3.2" fill="#00704A" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // 切換 4 大核心畫面
+    function switchScreen(screenName) {
+      currentScreen = screenName;
+      ['home', 'order', 'cupmate', 'ticket'].forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.toggle('hidden', s !== screenName);
+      });
+
+      // 更新底部導覽列高亮
+      const bnavHome = document.getElementById('bnav-home');
+      const bnavOrder = document.getElementById('bnav-order');
+      if (screenName === 'home') {
+        bnavHome.classList.add('text-sbx-green'); bnavHome.classList.remove('text-gray-400');
+        bnavOrder.classList.remove('text-sbx-green'); bnavOrder.classList.add('text-gray-400');
+      } else {
+        bnavOrder.classList.add('text-sbx-green'); bnavOrder.classList.remove('text-gray-400');
+        bnavHome.classList.remove('text-sbx-green'); bnavHome.classList.add('text-gray-400');
+      }
+
+      document.getElementById('appViewport').scrollTop = 0;
+    }
+
+    // 切換 LBS 場景
+    function changeLocation(locKey) {
+      currentLocation = locKey;
+      const loc = locationData[locKey];
+      const badge = document.getElementById('posStatusBadge');
+      const dot = document.getElementById('posStatusDot');
+      const text = document.getElementById('posStatusText');
+
+      text.textContent = loc.posStatus;
+      if (loc.posBusy) {
+        badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 pulse-dot';
+      } else {
+        badge.className = 'mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sbx-tint border border-sbx-green/20 text-[11px] font-semibold text-sbx-forest';
+        dot.className = 'w-2 h-2 rounded-full bg-sbx-bright pulse-dot';
+      }
+
+      document.getElementById('orderLiveCount').textContent = loc.cups.length;
+      setFilter('all');
+      showToast(`已切換 LBS 定位：${loc.building}（${loc.store}）`);
+    }
+
+    // 飲品篩選
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.classList.remove('bg-sbx-forest', 'text-white');
+        pill.classList.add('bg-white', 'text-gray-600', 'border', 'border-sbx-border');
+      });
+      const activePill = document.getElementById(`filter-${filterKey}`);
+      if (activePill) {
+        activePill.classList.remove('bg-white', 'text-gray-600', 'border', 'border-sbx-border');
+        activePill.classList.add('bg-sbx-forest', 'text-white');
+      }
+      renderCupList();
+    }
+
+    // 渲染湊杯卡片列表
+    function renderCupList() {
+      const container = document.getElementById('cupListContainer');
+      const cups = locationData[currentLocation].cups;
+      const filtered = currentFilter === 'all' ? cups : cups.filter(c => c.filter === currentFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center bg-white rounded-2xl border border-sbx-border px-4">
+            <div class="text-[13px] font-bold text-sbx-forest">目前此飲品暫無等待中的湊杯</div>
+            <p class="text-[11.5px] text-gray-500 mt-1">點擊下方「＋ 發起我的匿名湊杯」，5 分鐘未成團即贈 75 折保底券！</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(cup => {
+        const isUrgent = cup.seconds <= 150;
+        const timerBadgeClass = isUrgent
+          ? 'text-red-600 bg-red-50 border-red-200'
+          : 'text-amber-700 bg-amber-50 border-amber-200';
+
+        // 自己發起的等待配對中卡片
+        if (cup.isMine) {
+          return `
+            <div class="p-3.5 rounded-2xl bg-sbx-tint border-2 border-sbx-bright shadow-sm animate-fade-scale">
+              <div class="flex items-center justify-between mb-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-sbx-green">
+                  <span class="w-2 h-2 rounded-full bg-sbx-bright pulse-dot"></span>
+                  我的等待配對中
+                </span>
+                <span data-timer-id="${cup.id}" class="px-2 py-0.5 rounded-full text-[11px] font-bold border text-sbx-green bg-white border-sbx-green/30">
+                  剩餘 ${formatTime(cup.seconds)}
+                </span>
+              </div>
+              <div class="flex items-center gap-3">
+                ${getDrinkSvg(cup.svgType)}
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-[14.5px] font-extrabold text-sbx-forest truncate">${cup.drink}</h3>
+                  <p class="text-[11px] text-gray-600 mt-0.5">${cup.spec}</p>
+                  <p class="text-[11px] text-gray-500">${cup.pickupTime}・${cup.store}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[10.5px] text-gray-400 line-through">$${cup.origPrice}</div>
+                  <div class="text-[16px] font-extrabold text-sbx-green leading-tight">半價 $${cup.halfPrice}</div>
+                </div>
+              </div>
+              <div class="mt-2.5 p-2 rounded-xl bg-white/90 border border-sbx-green/20 text-[10.5px] text-sbx-forest leading-snug">
+                5 分鐘未成團自動取消預扣，並贈送「當日單杯 75 折保底券」。
+              </div>
+              <div class="mt-2.5 grid grid-cols-2 gap-2">
+                <button onclick="openShareModal('${cup.id}')" class="py-2 rounded-xl bg-white border border-sbx-green text-sbx-green text-[11.5px] font-bold hover:bg-sbx-light transition-colors">
+                  分享求湊杯卡
+                </button>
+                <button onclick="cancelMyCup('${cup.id}')" class="py-2 rounded-xl bg-white border border-sbx-border text-gray-600 text-[11.5px] font-bold hover:border-sbx-green hover:text-sbx-green transition-colors">
+                  取消湊杯
+                </button>
+              </div>
+            </div>`;
+        }
+
+        // 一般即時湊杯卡片
+        return `
+          <div class="p-3.5 rounded-2xl bg-white border border-sbx-border hover:border-sbx-green/50 shadow-2xs transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-[11px] font-semibold text-gray-500 truncate">${cup.partner}</span>
+              <span data-timer-id="${cup.id}" class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold border ${timerBadgeClass}">
+                剩餘 ${formatTime(cup.seconds)}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              ${getDrinkSvg(cup.svgType)}
+              <div class="flex-1 min-w-0">
+                <h3 class="text-[15px] font-extrabold text-sbx-forest leading-tight truncate">${cup.drink}</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5 truncate">${cup.spec}</p>
+                <p class="text-[11px] font-medium text-sbx-green mt-0.5">${cup.pickupTime}・${cup.store}</p>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-[11.5px] text-gray-400 line-through">原價 $${cup.origPrice}</span>
+                <span class="text-[16.5px] font-extrabold text-sbx-green">半價 $${cup.halfPrice}</span>
+              </div>
+              <button onclick="openConfirmModal('${cup.id}')" class="px-4 py-1.5 rounded-full bg-sbx-bright hover:bg-sbx-green text-white text-[12px] font-bold shadow-xs transition-all active:scale-95">
+                一鍵湊杯
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // 開啟預付防放鳥確認彈窗
+    function openConfirmModal(cupId) {
+      const cups = locationData[currentLocation].cups;
+      selectedCup = cups.find(c => c.id === cupId);
+      if (!selectedCup) return;
+
+      const saved = selectedCup.origPrice - selectedCup.halfPrice;
+      document.getElementById('modalDrinkTitle').textContent = selectedCup.drink;
+      document.getElementById('modalDrinkSpec').textContent = selectedCup.spec;
+      document.getElementById('modalStore').textContent = selectedCup.store;
+      document.getElementById('modalHalfPrice').textContent = `$${selectedCup.halfPrice}`;
+      document.getElementById('modalSavedTag').textContent = `現省 $${saved}`;
+      document.getElementById('confirmPayBtn').textContent = `確認預付 $${selectedCup.halfPrice} 並成團`;
+
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    // 確認預付 -> 短暫配對成功過場動畫 -> 跳轉畫面 4
+    function confirmMatchAndPay() {
+      if (!selectedCup) return;
+      closeConfirmModal();
+      proceedToTicket(selectedCup);
+    }
+
+    // 取消自己發起的湊杯（解除預扣）
+    function cancelMyCup(cupId) {
+      const loc = locationData[currentLocation];
+      const idx = loc.cups.findIndex(c => c.id === cupId);
+      if (idx === -1) return;
+      loc.cups.splice(idx, 1);
+      document.getElementById('orderLiveCount').textContent = loc.cups.length;
+      renderCupList();
+      showToast('已取消湊杯，預扣金額已解除');
+    }
+
+    // 自己發起的湊杯：有人加入 -> 成團
+    function autoMatchMyCup(cupId, locKey) {
+      const loc = locationData[locKey];
+      const cup = loc.cups.find(c => c.id === cupId);
+      if (!cup) return; // 已取消或已逾時
+      currentLocation = locKey;
+      loc.cups = loc.cups.filter(c => c.id !== cupId);
+      document.getElementById('orderLiveCount').textContent = loc.cups.length;
+      renderCupList();
+      showToast('有星夥伴加入你的湊杯了！');
+      proceedToTicket(cup);
+    }
+
+    function proceedToTicket(cup) {
+      const overlay = document.getElementById('matchingOverlay');
+      overlay.classList.remove('hidden');
+
+      userBalance = Math.max(0, userBalance - cup.halfPrice);
+      document.querySelectorAll('.balance-display').forEach(el => {
+        el.textContent = userBalance.toLocaleString();
+      });
+
+      const saved = cup.origPrice - cup.halfPrice;
+      const loc = locationData[currentLocation];
+      document.getElementById('ticketDrink').textContent = `${cup.drink}（${cup.spec.split('・').slice(1).join('／')}）`;
+      document.getElementById('ticketStore').textContent = cup.store;
+      document.getElementById('ticketPrice').textContent = `$${cup.halfPrice}`;
+      document.getElementById('ticketSaved').textContent = `現省 $${saved}`;
+      document.getElementById('ticketEstTime').textContent = loc.estTime;
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        switchScreen('ticket');
+        showToast(`隨行卡已扣款 $${cup.halfPrice}，專屬取餐碼 C-082 已生效！`);
+      }, 950);
+    }
+
+    // 發起我的匿名湊杯 Modal
+    function openCreateModal() {
+      updateCreatePrice();
+      document.getElementById('createModal').classList.remove('hidden');
+    }
+    function closeCreateModal() {
+      document.getElementById('createModal').classList.add('hidden');
+    }
+
+    function updateCreatePrice() {
+      const drinkKey = document.getElementById('createDrink').value;
+      const sizeKey = document.getElementById('createSize').value;
+      const orig = drinkPricing[drinkKey][sizeKey];
+      const half = Math.ceil(orig / 2);
+      const saved = orig - half;
+      document.getElementById('createOrigPrice').textContent = `原價 $${orig}・現省 $${saved}`;
+      document.getElementById('createHalfPrice').textContent = `$${half}`;
+    }
+
+    function submitNewCup() {
+      const drinkKey = document.getElementById('createDrink').value;
+      const sizeKey = document.getElementById('createSize').value;
+      const temp = document.getElementById('createTemp').value;
+      const timeLabel = document.getElementById('createTime').value;
+
+      const sizeText = sizeKey === 'grande' ? '大杯' : '特大杯';
+      const orig = drinkPricing[drinkKey][sizeKey];
+      const half = Math.ceil(orig / 2);
+      const loc = locationData[currentLocation];
+
+      let filterKey = 'iced_latte';
+      let svgType = 'iced_latte';
+      if (drinkKey === 'latte') {
+        filterKey = temp === '熱' ? 'hot_latte' : 'iced_latte';
+        svgType = filterKey;
+      } else if (drinkKey === 'americano') {
+        filterKey = 'iced_americano';
+        svgType = temp === '熱' ? 'hot_latte' : 'iced_americano';
+      } else if (drinkKey === 'caramel') {
+        filterKey = 'caramel';
+        svgType = temp === '熱' ? 'hot_latte' : 'caramel';
+      } else if (drinkKey === 'matcha') {
+        filterKey = 'matcha';
+        svgType = temp === '熱' ? 'hot_latte' : 'matcha';
+      }
+
+      const newCup = {
+        id: 'mine-' + Date.now(),
+        drink: `${sizeText} ${temp}${drinkPricing[drinkKey].name}`,
+        spec: `${sizeText}・${temp}・${temp === '冰' ? '正常冰／原味' : '原味'}`,
+        partner: `我的匿名湊杯・${loc.building}`,
+        pickupTime: `${timeLabel}取餐`,
+        store: loc.store,
+        seconds: 300, // 05:00
+        origPrice: orig,
+        halfPrice: half,
+        filter: filterKey,
+        svgType: svgType,
+        isMine: true,
+        locKey: currentLocation
+      };
+
+      loc.cups.unshift(newCup);
+      setTimeout(() => autoMatchMyCup(newCup.id, newCup.locKey), 9000 + Math.random() * 7000);
+      closeCreateModal();
+      setFilter('all');
+      document.getElementById('orderLiveCount').textContent = loc.cups.length;
+      document.getElementById('appViewport').scrollTop = 0;
+      showToast('已發布匿名湊杯！啟動 05:00 即時倒數');
+    }
+
+    // 規則說明 Modal
+    function openRulesModal() { document.getElementById('rulesModal').classList.remove('hidden'); }
+    function closeRulesModal() { document.getElementById('rulesModal').classList.add('hidden'); }
+
+    // 求湊杯分享卡 Modal
+    function openShareModal(cupId) {
+      const cup = locationData[currentLocation].cups.find(c => c.id === cupId);
+      const loc = locationData[currentLocation];
+      if (!cup) return;
+      document.getElementById('shareCardDrink').textContent = `${cup.drink}（半價 $${cup.halfPrice}）`;
+      document.getElementById('shareCardLoc').textContent = `${loc.building}・${cup.store}自取`;
+      activeShareText = `【星巴克 CupMate 求湊杯】${loc.building}｜${cup.drink} 缺 1 位星夥伴（半價 $${cup.halfPrice}），各付半價、獨立取餐碼免碰面！立即加入：https://starbucks.tw/cupmate/join`;
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+    function closeShareModal() { document.getElementById('shareModal').classList.add('hidden'); }
+
+    function copyShareLink() {
+      const ta = document.createElement('textarea');
+      ta.value = activeShareText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製求湊杯連結，可直接貼上分享！');
+      } catch (err) {
+        showToast('已準備好求湊杯分享連結！');
+      }
+      document.body.removeChild(ta);
+      closeShareModal();
+    }
+
+    // Toast 提示
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    // 啟動每秒倒數與初始化
+    window.onload = function () {
+      renderCupList();
+      switchScreen('home');
+      setInterval(() => {
+        Object.entries(locationData).forEach(([key, loc]) => {
+          let expired = false;
+          loc.cups.forEach(cup => {
+            if (cup.isMine) {
+              cup.seconds -= 1;
+              if (cup.seconds <= 0) { cup._expired = true; expired = true; return; }
+            } else {
+              cup.seconds = cup.seconds > 1 ? cup.seconds - 1 : 300;
+            }
+            const el = document.querySelector(`[data-timer-id="${cup.id}"]`);
+            if (el) el.textContent = `剩餘 ${formatTime(cup.seconds)}`;
+          });
+          if (expired) {
+            loc.cups = loc.cups.filter(c => !c._expired);
+            document.getElementById('orderLiveCount').textContent = locationData[currentLocation].cups.length;
+            if (key === currentLocation) renderCupList();
+            showToast('5 分鐘內無人配對，已解除預扣並發送「當日單杯 75 折保底券」');
+          }
+        });
+      }, 1000);
+    };
+  </script>
+</body>
+</html>
